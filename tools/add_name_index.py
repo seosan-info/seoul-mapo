@@ -6,28 +6,43 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 src = (root / 'index.html').read_text(encoding='utf-8')
-m = re.search(r'const DATA = ', src)
-i = m.end()
-j = i
-depth = 0
-instr = False
-esc = False
-while j < len(src):
-    ch = src[j]
-    if instr:
-        if esc: esc = False
-        elif ch == '\\': esc = True
-        elif ch == '"': instr = False
-    else:
-        if ch == '"': instr = True
-        elif ch == '{': depth += 1
-        elif ch == '}':
-            depth -= 1
-            if depth == 0:
-                j += 1
-                break
-    j += 1
-DATA = json.loads(src[i:j])
+
+
+def _load_data() -> dict:
+    """인라인 DATA(기존) 또는 data/*.json(2026-12-14 경량화)에서 읽는다."""
+    if 'const DATA = ' in src:
+        m = re.search(r'const DATA = ', src)
+        i = m.end()
+        j = i
+        depth = 0
+        instr = False
+        esc = False
+        while j < len(src):
+            ch = src[j]
+            if instr:
+                if esc: esc = False
+                elif ch == '\\': esc = True
+                elif ch == '"': instr = False
+            else:
+                if ch == '"': instr = True
+                elif ch == '{': depth += 1
+                elif ch == '}':
+                    depth -= 1
+                    if depth == 0:
+                        j += 1
+                        break
+            j += 1
+        return json.loads(src[i:j])
+    d = root / 'data'
+    data: dict = {}
+    for f in sorted(d.glob('*.json')):
+        part = json.loads(f.read_text(encoding='utf-8'))
+        if isinstance(part, dict):
+            data.update(part)
+    return data
+
+
+DATA = _load_data()
 
 def names(lst):
     out = []
