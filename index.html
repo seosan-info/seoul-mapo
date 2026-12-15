@@ -710,6 +710,7 @@ body.lock{overflow:hidden}
 .desc{margin:11px 0 0;font-size:13.2px;line-height:1.66;color:var(--ink2);word-break:keep-all}
 .badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
 .badges:empty{display:none}
+.badge:empty{display:none}
 .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 7px;border-radius:7px;background:#f2f4ef;color:var(--ink2);
   font-size:11.5px;font-weight:650;letter-spacing:-.01em}
 .badge svg{width:12px;height:12px}
@@ -5591,6 +5592,13 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !bm.hidden
         }
       }
       var bwrap = card.querySelector('.badges');
+      if (bwrap){
+        /* 빈 배지만 있으면 자리만 차지한다 — 내용 없는 배지 제거 */
+        var ebz = bwrap.querySelectorAll('.badge');
+        for (var ebi = 0; ebi < ebz.length; ebi++){
+          if (!ebz[ebi].textContent.trim() && !ebz[ebi].querySelector('svg')) ebz[ebi].parentNode.removeChild(ebz[ebi]);
+        }
+      }
       if (bwrap && !bwrap.children.length && bwrap.parentNode) bwrap.parentNode.removeChild(bwrap);
 
       /* 분류 칩 옆에 동 이름 칩, 그 옆에 거리 칩을 같은 크기로 나란히 */
