@@ -29,7 +29,6 @@
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f6b52'/%3E%3Cpath d='M32 14c-8 0-13 5.5-13 12.5C19 37 32 50 32 50s13-13 13-23.5C45 19.5 40 14 32 14Z' fill='%23fff' opacity='.92'/%3E%3Ccircle cx='32' cy='26' r='4.4' fill='%231f6b52'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
   --ink:#16211c; --ink2:#3d4a44; --muted:#79847e; --muted2:#9aa49e;
@@ -501,8 +500,8 @@ body.rm_lock{overflow:hidden}
   border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-size:12px;font-weight:750;
   letter-spacing:-.02em;line-height:1.3}
 .rm-btn svg{width:13px;height:13px;flex:0 0 auto}
-.rm-btn.kakao{background:#fee500;border-color:#efd900;color:#3b2f00}
-@media(hover:hover){.rm-btn:hover{border-color:#ccd5cd;background:#fafbf7}.rm-btn.kakao:hover{background:#ffec55}}
+.rm-btn.naver{background:#03c75a;border-color:#03c75a;color:#fff}
+@media(hover:hover){.rm-btn:hover{border-color:#ccd5cd;background:#fafbf7}.rm-btn.naver:hover{background:#02b350;border-color:#02b350;color:#fff}}
 .rm-list{list-style:none;margin:0;padding:0;max-height:none}
 .rm-list li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;
   padding:7px 3px;border-bottom:1px solid var(--line2);cursor:pointer}
@@ -549,15 +548,23 @@ body.rm_lock{overflow:hidden}
   box-shadow:0 1px 5px rgba(22,33,28,.32)}
 .bpin.st,.bpin.en{background:var(--green);border-color:#fff;color:#fff}
 .bpin.en{background:#b5560f}
+.bbus-pop b{display:flex;align-items:center;gap:4px}
+.bbus-pop .bpc:last-child{margin-bottom:0}
 .bpop{font-size:12.3px;line-height:1.45;color:var(--ink)}
 .bpop b{display:block;font-size:12.6px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px;word-break:keep-all}
 .bpop .bpc{display:block;font-size:11px;color:var(--muted2);margin-bottom:5px}
 .bpop a{display:inline-block;font-size:11.2px;font-weight:750;color:var(--green-d);text-decoration:none;
   border-bottom:1px solid var(--green-l)}
-.leaflet-container{font-family:inherit;background:#e9ede7}
-.leaflet-control-attribution{font-size:9.5px!important;color:#6b7670}
-.leaflet-popup-content{margin:9px 12px}
-.leaflet-popup-content-wrapper{border-radius:11px}
+/* NAVER 지도(v3) 마커·정보창 */
+.nv-map-canvas{position:absolute;inset:0;width:100%;height:100%}
+.smpin{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#1f6b52;border:3px solid #fff;box-shadow:0 1px 6px rgba(22,33,28,.4)}
+.smpin::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+.smpin.small{width:12px;height:12px;border-width:2px;box-shadow:0 1px 3px rgba(22,33,28,.35)}
+.smpin.small::after{display:none}
+.smpin.small.st{background:#0b6b3a}
+.smpin.small.en{background:#c2410c}
+.nv-bus-w{display:flex;justify-content:center;width:68px}
+.bpop{padding:8px 10px 7px}
 
 
 /* ── main ───────────────────────────────────────────── */
@@ -1024,7 +1031,7 @@ button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-
 .sm-sub{font-size:11.5px;color:var(--muted2);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sm-x{margin-left:auto;flex:0 0 auto;width:34px;height:34px;border:1px solid var(--line);border-radius:10px;
   background:#fff;font-size:19px;line-height:1;cursor:pointer;color:var(--ink2)}
-.sm-map{height:46vh;min-height:250px;width:100%;background:#eef1ea}
+.sm-map{position:relative;height:46vh;min-height:250px;width:100%;background:#eef1ea;overflow:hidden}
 .sm-body{display:flex;flex-direction:column;gap:9px;padding:12px 14px 16px;overflow-y:auto;min-height:0}
 .sm-name{margin:0;font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.45;word-break:keep-all}
 .sm-name span{font-weight:650;font-size:11.5px;color:var(--muted2);margin-left:5px}
@@ -1035,7 +1042,8 @@ button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-
   text-decoration:none;line-height:1.3}
 .sm-links a.kakao{background:#fee500;border-color:#efd900;color:#3b2f00}
 .sm-links a.naver{background:#03c75a;border-color:#03c75a;color:#fff}
-.sm-mapmsg{margin:0;padding:16px;font-size:12px;line-height:1.6;color:var(--muted)}
+.sm-mapmsg{position:absolute;inset:0;z-index:400;display:grid;place-items:center;margin:0;padding:16px;font-size:12px;line-height:1.6;color:var(--muted);background:#eef1ea;text-align:center}
+.sm-mapmsg[hidden]{display:none}
 
 /* ── 시간표 행 별표 · 즐겨찾기 색 (성연 페이지와 동일) ─────────── */
 .snfav{display:inline-flex;align-items:center;justify-content:center;width:15px;height:17px;margin-right:2px;
@@ -1062,10 +1070,10 @@ button.ndir-nm::after{content:"\1F4CD";margin-left:3px;font-size:9.5px;vertical-
 .bm-livebar.err .live-dot{background:#d4911a;animation-name:nsPulseWait}
 @media(max-width:640px){.bm-livebar{padding:6px 13px;font-size:11px}}
 .bbus-w{background:none;border:0}
-.bbus{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:999px;background:#12603f;
-  color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;letter-spacing:-.02em;
-  box-shadow:0 2px 8px rgba(9,50,35,.42);white-space:nowrap}
-.bbus em{font-style:normal;font-size:10px}
+.bbus{display:inline-flex;align-items:center;gap:3px;height:25px;padding:0 8px 0 6px;border-radius:13px;
+  background:#0f3d2e;color:#fff;border:2px solid #fff;font-size:11px;font-weight:800;letter-spacing:-.03em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 2px 9px rgba(10,40,30,.45)}
+.bbus em{font-style:normal;font-size:12px;line-height:1}
 .bbus .bd{font-style:normal;display:inline-block;font-size:9.5px;line-height:1;margin-left:1px;
   color:#c8f5dd;transform-origin:50% 50%;transition:transform .35s ease}
 
@@ -1097,7 +1105,7 @@ body.lock{overflow:hidden}
   background:#fff;font-size:19px;line-height:1;cursor:pointer;color:var(--ink2)}
 .bm-body{display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden}
 @media(min-width:720px){.bm-body{flex-direction:row}}
-.bm-map{height:42vh;min-height:220px;width:100%;background:#eef1ea}
+.bm-map{position:relative;height:42vh;min-height:220px;width:100%;background:#eef1ea;overflow:hidden}
 @media(min-width:720px){.bm-map{flex:1 1 58%;height:auto;min-height:430px}}
 .bm-side{flex:1 1 42%;min-width:0;display:flex;flex-direction:column;gap:8px;padding:10px 13px 14px;
   max-height:44vh;overflow-y:auto}
@@ -1112,10 +1120,9 @@ body.lock{overflow:hidden}
 .bm-stops .sq{font-size:10.4px;color:var(--muted2);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
 .bm-stops .snm{color:var(--ink);font-weight:650;overflow-wrap:anywhere}
 .bm-stops .sno{font-size:10.4px;color:var(--muted2);font-variant-numeric:tabular-nums}
-.bm-kakao,.bm-live{flex:0 0 auto;text-decoration:none}
+.bm-naver,.bm-live{flex:0 0 auto;text-decoration:none}
 .btn.live{background:var(--gold-s);border-color:var(--gold-l);color:#7a5810}
 @media(hover:hover){.btn.live:hover{background:var(--gold);border-color:var(--gold);color:#fff}}
-.leaflet-container{font:inherit}
 .hero-deal .db-txt{flex-direction:column;align-items:flex-start;gap:2px}
 .hero-deal .db-txt b{font-size:14.6px;line-height:1.25}
 .hero-deal .db-txt .db-sub{font-size:12px;font-weight:650;color:rgba(255,255,255,.94);white-space:normal}
@@ -1659,6 +1666,8 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
   }, false);
 })();
 </script>
+<!-- NAVER Cloud Platform Maps API v3 (Dynamic Map · ncpKeyId) -->
+<script src="https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId=rsoqu5pd31"></script>
 </head>
 <body>
 
@@ -1886,7 +1895,7 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
       <span class="sm-sub" id="smsub"></span>
       <button class="sm-x" type="button" data-sclose="1" aria-label="닫기">×</button>
     </div>
-    <div class="sm-map" id="smmap" aria-label="정류장 위치 지도"></div>
+    <div class="sm-map" id="smmap" aria-label="정류장 위치 지도"><div class="nv-map-canvas" id="smmapCanvas"></div><p class="sm-mapmsg" id="smmapMsg" hidden></p></div>
     <div class="sm-body">
       <p class="sm-name" id="smname"></p>
       <p class="sm-meta" id="smmeta"></p>
@@ -1909,12 +1918,12 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
       <span class="lb-at" id="bmliveat"></span>
     </div>
     <div class="bm-body">
-      <div class="bm-map" id="bmmap" aria-label="노선 지도"></div>
+      <div class="bm-map" id="bmmap" aria-label="노선 지도"><div class="nv-map-canvas" id="bmmapCanvas"></div><p class="sm-mapmsg" id="bmmapMsg" hidden></p></div>
       <div class="bm-side">
         <div class="bm-tabs" id="bmtabs" role="tablist" aria-label="노선 방향"></div>
         <ol class="bm-stops" id="bmstops"></ol>
         <a class="btn live bm-live" id="bmlive" href="#" target="_blank" rel="noopener">실시간 위치</a>
-        <a class="btn solid bm-kakao" id="bmkakao" href="#" target="_blank" rel="noopener">카카오맵 노선 보기</a>
+        <a class="btn solid bm-naver" id="bmkakao" href="#" target="_blank" rel="noopener">네이버지도로 노선 보기</a>
       </div>
     </div>
   </div>
@@ -1922,7 +1931,6 @@ footer .fupd{margin:0 0 7px;font-size:11.3px;line-height:1.5;color:var(--muted2)
 
 <script src="data-bus.js"></script>
 <script src="data-clinic.js"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 /* ── 데이터 외부화 (2026-12-14 · Googlebot HTML 2MB 제한 대응) ─────────────
    index.html 안에 인라인으로 들어 있던 DATA 를 data/*.json 으로 나누고,
@@ -1971,7 +1979,7 @@ const termBandOf = t => { const h = parseInt(String(t).slice(0, 2), 10); return 
 const termBandLabel = k => (TERM_BANDS.filter(b => b[0] === k)[0] || ['', ''])[1];
 const termEsc = s => String(s == null ? '' : s).replace(/[&<>"]/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[m]));
 const BUS = {"city":[{"no":"160","dest":"도봉산역광역환승센터 → 온수동종점","first":"03:57","last":"22:10","times":[],"type":"간선","note":"마포구 정류소 10곳 경유"},{"no":"163","dest":"우이동 → 대방역","first":"04:00","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 6곳 경유"},{"no":"171","dest":"국민대앞 → 월드컵파크7단지","first":"04:00","last":"23:00","times":[],"type":"간선","note":"마포구 정류소 28곳 경유"},{"no":"172","dest":"하계동 → 상암동","first":"04:00","last":"22:45","times":[],"type":"간선","note":"마포구 정류소 24곳 경유"},{"no":"173","dest":"월계동 → 신촌기차역","first":"04:00","last":"22:50","times":[],"type":"간선","note":"마포구 정류소 21곳 경유"},{"no":"260","dest":"중랑차고지 → 국회의사당역","first":"03:55","last":"22:40","times":[],"type":"간선","note":"마포구 정류소 10곳 경유"},{"no":"261","dest":"석관동(상진운수종점) → 여의도","first":"03:50","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 8곳 경유"},{"no":"270","dest":"상암차고지 → 망우리(양원역)","first":"04:00","last":"22:20","times":[],"type":"간선","note":"마포구 정류소 12곳 경유"},{"no":"271","dest":"용마문화복지센터 → 월드컵파크7단지","first":"04:10","last":"22:20","times":[],"type":"간선","note":"마포구 정류소 43곳 경유"},{"no":"273","dest":"중랑공영차고지 → 홍대입구역","first":"04:10","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 12곳 경유"},{"no":"400","dest":"염곡동 → 시청","first":"04:15","last":"22:25","times":[],"type":"간선","note":"마포구 정류소 1곳 경유"},{"no":"463","dest":"염곡동차고지 → 국회의사당","first":"04:00","last":"22:15","times":[],"type":"간선","note":"마포구 정류소 8곳 경유"},{"no":"470","dest":"상암차고지 → 안골마을","first":"04:00","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 10곳 경유"},{"no":"472","dest":"개포동차고지 → 신촌로타리","first":"04:10","last":"23:20","times":[],"type":"간선","note":"마포구 정류소 3곳 경유"},{"no":"571","dest":"가산동 → 진관공영차고지","first":"04:20","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 4곳 경유"},{"no":"600","dest":"온수동 → 광화문","first":"04:00","last":"23:30","times":[],"type":"간선","note":"마포구 정류소 10곳 경유"},{"no":"601","dest":"개화동 → 혜화역","first":"04:00","last":"22:50","times":[],"type":"간선","note":"마포구 정류소 6곳 경유"},{"no":"602","dest":"양천공영차고지 → 시청앞","first":"04:10","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 16곳 경유"},{"no":"603","dest":"신월동 → 시청","first":"04:20","last":"23:00","times":[],"type":"간선","note":"마포구 정류소 16곳 경유"},{"no":"604","dest":"신월동기점 → 중구청앞","first":"04:00","last":"22:50","times":[],"type":"간선","note":"마포구 정류소 32곳 경유"},{"no":"606","dest":"부천상동 → 조계사","first":"04:00","last":"22:30","times":[],"type":"간선","note":"마포구 정류소 6곳 경유"},{"no":"672","dest":"방화동기점 → 이대후문","first":"04:30","last":"22:50","times":[],"type":"간선","note":"마포구 정류소 6곳 경유"},{"no":"673","dest":"부천상동 → 이대부고","first":"04:30","last":"22:50","times":[],"type":"간선","note":"마포구 정류소 24곳 경유"},{"no":"674","dest":"신월동기점 → 연세대","first":"04:20","last":"23:00","times":[],"type":"간선","note":"마포구 정류소 7곳 경유"},{"no":"700","dest":"대화동 → 숭례문","first":"04:30","last":"00:00","times":[],"type":"간선","note":"마포구 정류소 1곳 경유"},{"no":"710","dest":"상암차고지 → 수유역.강북구청","first":"03:50","last":"22:40","times":[],"type":"간선","note":"마포구 정류소 24곳 경유"},{"no":"721","dest":"북가좌동 → 건대입구역","first":"04:20","last":"22:40","times":[],"type":"간선","note":"마포구 정류소 7곳 경유"},{"no":"740","dest":"덕은동 → 삼성역","first":"04:00","last":"22:40","times":[],"type":"간선","note":"마포구 정류소 24곳 경유"},{"no":"742","dest":"구산동 → 교대역","first":"04:00","last":"22:10","times":[],"type":"간선","note":"마포구 정류소 3곳 경유"},{"no":"753","dest":"구산동 → 상도동","first":"04:10","last":"22:20","times":[],"type":"간선","note":"마포구 정류소 11곳 경유"},{"no":"760","dest":"대화동 → 영등포소방서타임스퀘어","first":"04:30","last":"23:00","times":[],"type":"간선","note":"마포구 정류소 17곳 경유"},{"no":"761","dest":"진관공영차고지 → 영등포역","first":"04:00","last":"23:20","times":[],"type":"간선","note":"마포구 정류소 11곳 경유"},{"no":"771","dest":"대화동종점 → 디지털미디어시티역","first":"04:10","last":"23:30","times":[],"type":"간선","note":"마포구 정류소 15곳 경유"},{"no":"0411","dest":"용산차고지 → AT센터.양재꽃시장","first":"04:20","last":"22:30","times":[],"type":"지선","note":"마포구 정류소 2곳 경유"},{"no":"1711","dest":"국민대 → 공덕동","first":"04:30","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 6곳 경유"},{"no":"5712","dest":"가산동기점 → 홍대입구역","first":"04:30","last":"22:30","times":[],"type":"지선","note":"마포구 정류소 10곳 경유"},{"no":"5713","dest":"안양비산동 → 신촌기차역","first":"04:05","last":"22:25","times":[],"type":"지선","note":"마포구 정류소 7곳 경유"},{"no":"5714","dest":"광명공영차고지 → 이대입구","first":"04:15","last":"22:10","times":[],"type":"지선","note":"마포구 정류소 21곳 경유"},{"no":"6002","dest":"인천공항 → 청량리역","first":"04:10","last":"23:10","times":[],"type":"공항","note":"마포구 정류소 13곳 경유"},{"no":"6005","dest":"인천공항 → 서울시청(서울신문사)","first":"04:30","last":"22:35","times":[],"type":"공항","note":"마포구 정류소 2곳 경유"},{"no":"6010","dest":"왕십리역 → 인천국제공항","first":"04:10","last":"22:50","times":[],"type":"공항","note":"마포구 정류소 10곳 경유"},{"no":"6011","dest":"월계동대우아파트 → 인천공항","first":"04:10","last":"20:10","times":[],"type":"공항","note":"마포구 정류소 6곳 경유"},{"no":"6012","dest":"구파발역 → 인천공항","first":"04:30","last":"20:00","times":[],"type":"공항","note":"마포구 정류소 10곳 경유"},{"no":"6015","dest":"인천공항 → 동대문","first":"04:25","last":"23:00","times":[],"type":"공항","note":"마포구 정류소 20곳 경유"},{"no":"6102","dest":"쌍문역 → 인천공항","first":"04:20","last":"19:00","times":[],"type":"공항","note":"마포구 정류소 2곳 경유"},{"no":"6701","dest":"인천공항 → 서울가든호텔","first":"04:05","last":"22:25","times":[],"type":"공항","note":"마포구 정류소 13곳 경유"},{"no":"6702","dest":"인천공항 → 앰배서더호텔","first":"04:00","last":"23:05","times":[],"type":"공항","note":"마포구 정류소 15곳 경유"},{"no":"6712","dest":"방화동 → 서강대학교","first":"04:30","last":"22:40","times":[],"type":"지선","note":"마포구 정류소 21곳 경유"},{"no":"6713","dest":"철산동 → 홍대입구역","first":"04:30","last":"22:20","times":[],"type":"지선","note":"마포구 정류소 14곳 경유"},{"no":"6714","dest":"양천공영차고지 → 이대부고","first":"04:30","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 6곳 경유"},{"no":"6715","dest":"신월동 → 상암동","first":"04:30","last":"23:20","times":[],"type":"지선","note":"마포구 정류소 21곳 경유"},{"no":"6716","dest":"양천공영차고지 → 이대입구","first":"04:30","last":"22:20","times":[],"type":"지선","note":"마포구 정류소 18곳 경유"},{"no":"7011","dest":"은평차고지 → 중구청","first":"04:30","last":"23:10","times":[],"type":"지선","note":"마포구 정류소 52곳 경유"},{"no":"7016","dest":"은평차고지 → 상명대","first":"04:30","last":"22:30","times":[],"type":"지선","note":"마포구 정류소 56곳 경유"},{"no":"7017","dest":"은평차고지 → 롯데백화점","first":"04:30","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 3곳 경유"},{"no":"7019","dest":"은평차고지 → 서소문","first":"04:30","last":"22:55","times":[],"type":"지선","note":"마포구 정류소 15곳 경유"},{"no":"7611","dest":"은평차고지 → 여의도","first":"04:10","last":"22:40","times":[],"type":"지선","note":"마포구 정류소 17곳 경유"},{"no":"7612","dest":"홍연2교 → 영등포구청역","first":"04:33","last":"23:40","times":[],"type":"지선","note":"마포구 정류소 11곳 경유"},{"no":"7613","dest":"구산동 → 여의도","first":"04:30","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 18곳 경유"},{"no":"7711","dest":"덕은동종점 → 홍대입구역","first":"04:30","last":"00:00","times":[],"type":"지선","note":"마포구 정류소 35곳 경유"},{"no":"7715","dest":"은평차고지 → 연신내역","first":"04:30","last":"23:30","times":[],"type":"지선","note":"마포구 정류소 17곳 경유"},{"no":"7716","dest":"서부운수차고지 → 한강버스망원선착장","first":"05:30","last":"22:00","times":[],"type":"지선","note":"마포구 정류소 27곳 경유"},{"no":"7726","dest":"덕은동종점 → 모래내삼거리","first":"05:00","last":"00:00","times":[],"type":"지선","note":"마포구 정류소 8곳 경유"},{"no":"7730","dest":"은평차고지 → 이북오도청","first":"04:30","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 18곳 경유"},{"no":"7734","dest":"진관공영차고지 → 홍대입구역","first":"04:00","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 7곳 경유"},{"no":"7737","dest":"은평공영차고지 → 파크빌아파트","first":"05:05","last":"23:10","times":[],"type":"지선","note":"마포구 정류소 39곳 경유"},{"no":"7739","dest":"은평공영차고지 → 서교가든","first":"05:00","last":"23:20","times":[],"type":"지선","note":"마포구 정류소 7곳 경유"},{"no":"8671","dest":"문래동시점 → 아현초등학교","first":"06:30","last":"09:05","times":[],"type":"지선","note":"마포구 정류소 10곳 경유"},{"no":"8777","dest":"난지캠핑장 → 월드컵경기장남측","first":"10:00","last":"20:00","times":[],"type":"지선","note":"마포구 정류소 18곳 경유"},{"no":"9707","dest":"고양.가좌동 → 영등포역","first":"05:00","last":"00:00","times":[],"type":"광역","note":"마포구 정류소 2곳 경유"},{"no":"9711","dest":"일산동부경찰서 → 양재역","first":"04:50","last":"23:30","times":[],"type":"광역","note":"마포구 정류소 21곳 경유"},{"no":"750A","dest":"덕은동종점 → 서울대학교","first":"04:00","last":"21:35","times":[],"type":"간선","note":"마포구 정류소 4곳 경유"},{"no":"마포01","dest":"청암대 → 용문시장","first":"06:00","last":"23:30","times":[],"type":"마을","note":"마포구 정류소 24곳 경유"},{"no":"마포02","dest":"청암대 → 공덕역","first":"06:00","last":"23:30","times":[],"type":"마을","note":"마포구 정류소 17곳 경유"},{"no":"마포03","dest":"아현역 → 아현역(만리단고개)","first":"06:00","last":"23:20","times":[],"type":"마을","note":"마포구 정류소 19곳 경유"},{"no":"마포05","dest":"홍대입구역 → 홍대입구역","first":"06:00","last":"23:30","times":[],"type":"마을","note":"마포구 정류소 11곳 경유"},{"no":"마포06","dest":"홍대입구역 → 영보웨딩홀","first":"06:00","last":"00:06","times":[],"type":"마을","note":"마포구 정류소 22곳 경유"},{"no":"마포07","dest":"양화진성지 → 현대백화점","first":"06:00","last":"23:35","times":[],"type":"마을","note":"마포구 정류소 31곳 경유"},{"no":"마포08","dest":"월드컵파크7단지 → 신촌역","first":"05:35","last":"23:35","times":[],"type":"마을","note":"마포구 정류소 53곳 경유"},{"no":"마포09","dest":"망원유수지 → 신촌역","first":"05:25","last":"23:45","times":[],"type":"마을","note":"마포구 정류소 42곳 경유"},{"no":"마포10","dest":"신촌전철역.그랜드마트 → 공덕전철역","first":"05:40","last":"23:45","times":[],"type":"마을","note":"마포구 정류소 24곳 경유"},{"no":"마포11","dest":"신촌역 → 마포역","first":"06:00","last":"00:10","times":[],"type":"마을","note":"마포구 정류소 25곳 경유"},{"no":"마포12","dest":"신촌역 → 마포역","first":"06:00","last":"00:10","times":[],"type":"마을","note":"마포구 정류소 25곳 경유"},{"no":"마포13","dest":"신촌역 → 신촌역","first":"06:00","last":"23:00","times":[],"type":"마을","note":"마포구 정류소 33곳 경유"},{"no":"마포15","dest":"월드컵파크7단지 → 홍대입구역","first":"06:00","last":"23:42","times":[],"type":"마을","note":"마포구 정류소 42곳 경유"},{"no":"마포16","dest":"진선주택 → 홍대정문","first":"05:15","last":"23:40","times":[],"type":"마을","note":"마포구 정류소 40곳 경유"},{"no":"마포17","dest":"공덕시장앞 → 공덕시장","first":"06:00","last":"00:10","times":[],"type":"마을","note":"마포구 정류소 7곳 경유"},{"no":"마포18","dest":"상암월드컵파크6.7단지 → 상암월드컵파크6.7단지","first":"10:00","last":"23:00","times":[],"type":"마을","note":"마포구 정류소 24곳 경유"},{"no":"용산04","dest":"서부역 → 서부역","first":"06:00","last":"23:00","times":[],"type":"마을","note":"마포구 정류소 1곳 경유"},{"no":"7013A","dest":"은평차고지 → 남대문시장","first":"04:30","last":"23:00","times":[],"type":"지선","note":"마포구 정류소 66곳 경유"},{"no":"7013B","dest":"은평차고지 → 남대문시장","first":"04:45","last":"23:10","times":[],"type":"지선","note":"마포구 정류소 68곳 경유"},{"no":"730고양","dest":"730번기점대기(경유) → 디지털미디어시티역2번출구","first":"05:00","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 10곳 경유"},{"no":"830파주","dest":"고양공영차고지 → 영등포소방서.타임스퀘어","first":"04:30","last":"21:30","times":[],"type":"경기","note":"마포구 정류소 8곳 경유"},{"no":"921고양","dest":"성석동 → 공덕역1번출구","first":"05:00","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 25곳 경유"},{"no":"N6002","dest":"청량리역 → 인천공항(T2)","first":"","last":"03:20","times":[],"type":"공항","note":"마포구 정류소 6곳 경유"},{"no":"N6701","dest":"인천공항 → DDP","first":"","last":"03:25","times":[],"type":"공항","note":"마포구 정류소 11곳 경유"},{"no":"고양054","dest":"덕은LH1단지.DMC한강숲중흥S클래 → 디지털미디어시티역2번출구","first":"05:50","last":"22:30","times":[],"type":"경기","note":"마포구 정류소 6곳 경유"},{"no":"상암A21","dest":"월드텁경기장남측.월드컵공원 → 공항철도디지털미디어시티역","first":"10:00","last":"17:00","times":[],"type":"순환","note":"마포구 정류소 8곳 경유"},{"no":"서대문05","dest":"북아현삼거리 → 신촌전철역","first":"06:00","last":"22:55","times":[],"type":"마을","note":"마포구 정류소 3곳 경유"},{"no":"서대문06","dest":"두산아파트 → 서울역서부","first":"06:00","last":"22:45","times":[],"type":"마을","note":"마포구 정류소 2곳 경유"},{"no":"이음1김포","dest":"양곡터미널 → 이화여대입구","first":"00:30","last":"00:00","times":[],"type":"경기","note":"마포구 정류소 11곳 경유"},{"no":"1000인천","dest":"경남아너스빌 → 홍대입구역","first":"05:00","last":"00:00","times":[],"type":"인천","note":"마포구 정류소 9곳 경유"},{"no":"1002김포","dest":"완정사거리 → 광화문역7번출구","first":"04:20","last":"22:00","times":[],"type":"경기","note":"마포구 정류소 10곳 경유"},{"no":"1004김포","dest":"원님마을.주공아파트 → 광화문역7번출구","first":"04:30","last":"22:50","times":[],"type":"경기","note":"마포구 정류소 10곳 경유"},{"no":"1082고양","dest":"명성운수종점 → CM병원","first":"05:00","last":"22:30","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"1100고양","dest":"고양공영차고지 → CM병원","first":"05:50","last":"22:45","times":[],"type":"경기","note":"마포구 정류소 8곳 경유"},{"no":"1100인천","dest":"공단사거리 → 홍대입구역","first":"05:00","last":"23:40","times":[],"type":"인천","note":"마포구 정류소 9곳 경유"},{"no":"1101인천","dest":"마전지구버스차고지 → 홍대입구역","first":"05:00","last":"23:30","times":[],"type":"인천","note":"마포구 정류소 9곳 경유"},{"no":"1200인천","dest":"범양아파트(종점) → 홍대입구역","first":"05:00","last":"00:00","times":[],"type":"인천","note":"마포구 정류소 10곳 경유"},{"no":"1300인천","dest":"힐스테이트레이크송도2차(201동) → 영등포세무서.선유고등학교","first":"05:00","last":"23:40","times":[],"type":"인천","note":"마포구 정류소 11곳 경유"},{"no":"1301인천","dest":"송도공영차고지 → 영등포세무서.선유고등학교","first":"05:00","last":"23:00","times":[],"type":"인천","note":"마포구 정류소 11곳 경유"},{"no":"1302인천","dest":"극지연구소 → 영등포세무서.선유고등학교","first":"05:00","last":"23:00","times":[],"type":"인천","note":"마포구 정류소 11곳 경유"},{"no":"1400인천","dest":"인천터미널 → 홍대입구역","first":"05:00","last":"00:00","times":[],"type":"인천","note":"마포구 정류소 6곳 경유"},{"no":"1500고양","dest":"차고지대기 → CM병원","first":"04:30","last":"22:40","times":[],"type":"경기","note":"마포구 정류소 8곳 경유"},{"no":"1500인천","dest":"롯데마트 → 홍대입구역","first":"05:00","last":"00:00","times":[],"type":"인천","note":"마포구 정류소 6곳 경유"},{"no":"1601인천","dest":"인하대후문 → 홍대입구역","first":"04:40","last":"23:20","times":[],"type":"인천","note":"마포구 정류소 9곳 경유"},{"no":"2200파주","dest":"교하파출소 → 홍대입구","first":"04:30","last":"23:20","times":[],"type":"경기","note":"마포구 정류소 14곳 경유"},{"no":"3000인천","dest":"강화터미널 → 신촌오거리.2호선신촌역","first":"04:10","last":"22:00","times":[],"type":"인천","note":"마포구 정류소 7곳 경유"},{"no":"3100파주","dest":"교하차고지 → 홍대입구역","first":"04:30","last":"23:30","times":[],"type":"경기","note":"마포구 정류소 17곳 경유"},{"no":"3400파주","dest":"가람마을5단지 → 공덕역1번출구","first":"05:00","last":"22:30","times":[],"type":"경기","note":"마포구 정류소 8곳 경유"},{"no":"6701김포","dest":"홈플러스.산림조합 → 상암DMC홍보관.YTN","first":"04:30","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 2곳 경유"},{"no":"7101파주","dest":"팜스프링아파트 → 혜화역2번출구.마로니에공원","first":"05:00","last":"22:40","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"7111파주","dest":"해오름마을3단지 → 광화문역6번출구.광화문빌딩","first":"06:10","last":"22:00","times":[],"type":"경기","note":"마포구 정류소 2곳 경유"},{"no":"7200파주","dest":"교하차고지 → 숭례문","first":"06:00","last":"22:30","times":[],"type":"경기","note":"마포구 정류소 2곳 경유"},{"no":"7602고양","dest":"고양동종점.고양레저타운 → CM병원","first":"05:00","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 2곳 경유"},{"no":"8600김포","dest":"차량대기 → 광화문역7번출구","first":"04:20","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 5곳 경유"},{"no":"8601김포","dest":"향동해병2사단 → 광화문역7번출구","first":"04:20","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 5곳 경유"},{"no":"8762출근","dest":"디지털미디어시티역2번출구 → 디지털미디어시티역2번출구","first":"06:30","last":"09:20","times":[],"type":"지선","note":"마포구 정류소 13곳 경유"},{"no":"8762퇴근","dest":"디지털미디어시티역2번출구 → 디지털미디어시티역2번출구","first":"17:00","last":"19:54","times":[],"type":"지선","note":"마포구 정류소 13곳 경유"},{"no":"8773출근","dest":"구산동 → 홍대입구역","first":"05:40","last":"06:20","times":[],"type":"지선","note":"마포구 정류소 5곳 경유"},{"no":"8773퇴근","dest":"선진운수종점 → 홍대입구역","first":"16:55","last":"17:35","times":[],"type":"지선","note":"마포구 정류소 5곳 경유"},{"no":"8775출근","dest":"상암월드컵파크 → 한강버스망원선착장","first":"06:30","last":"10:10","times":[],"type":"지선","note":"마포구 정류소 24곳 경유"},{"no":"8775퇴근","dest":"상암월드컵파크 → 한강버스망원선착장","first":"16:40","last":"20:20","times":[],"type":"지선","note":"마포구 정류소 24곳 경유"},{"no":"9030파주","dest":"교하파출소 → 영등포소방서.타임스퀘어","first":"04:30","last":"23:20","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"9600고양","dest":"위시티3.4단지 → 강남역12번출구A","first":"05:00","last":"22:45","times":[],"type":"경기","note":"마포구 정류소 6곳 경유"},{"no":"9700고양","dest":"기점진입전 → 말죽거리공원사거리","first":"05:00","last":"22:45","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"고양022B","dest":"덕은LH1단지.DMC한강숲중흥S클래 → DMC해링턴플레이스","first":"05:50","last":"22:25","times":[],"type":"경기","note":"마포구 정류소 5곳 경유"},{"no":"마포18-1","dest":"상암월드컵파크6.7단지 → 상암월드컵파크6.7단지","first":"06:00","last":"10:00","times":[],"type":"마을","note":"마포구 정류소 20곳 경유"},{"no":"새벽A160","dest":"도봉산역광역환승센터 → 영등포역","first":"03:30","last":"03:30","times":[],"type":"간선","note":"마포구 정류소 10곳 경유"},{"no":"서울03출근","dest":"파주시운정지구 → 홍대입구역","first":"06:40","last":"07:20","times":[],"type":"광역","note":"마포구 정류소 2곳 경유"},{"no":"서울03퇴근","dest":"홍대입구역 → 파주시운정지구","first":"18:20","last":"18:40","times":[],"type":"광역","note":"마포구 정류소 2곳 경유"},{"no":"110A고려대","dest":"정릉 → 정릉","first":"04:00","last":"22:40","times":[],"type":"간선","note":"마포구 정류소 8곳 경유"},{"no":"110B국민대","dest":"정릉 → 정릉","first":"04:05","last":"22:45","times":[],"type":"간선","note":"마포구 정류소 12곳 경유"},{"no":"3100N파주","dest":"교하차고지 → 홍대입구역","first":"00:10","last":"00:50","times":[],"type":"경기","note":"마포구 정류소 17곳 경유"},{"no":"G6000김포","dest":"수자인.호반아파트 → 서강대학교","first":"04:20","last":"23:10","times":[],"type":"경기","note":"마포구 정류소 9곳 경유"},{"no":"G6004김포","dest":"금빛마을.자연앤아파트 → 모래내시장.가좌역","first":"04:20","last":"23:20","times":[],"type":"경기","note":"마포구 정류소 6곳 경유"},{"no":"G6005김포","dest":"홈플러스.산림조합 → 광화문역7번출구","first":"04:20","last":"23:00","times":[],"type":"경기","note":"마포구 정류소 5곳 경유"},{"no":"G7426파주","dest":"당하동 → 양재역.양재1동민원분소","first":"04:30","last":"23:20","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"G7625파주","dest":"당하동 → 여의도역5번출구","first":"04:30","last":"23:40","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"M6117김포","dest":"양곡터미널 → 서울역서부","first":"04:30","last":"23:10","times":[],"type":"경기","note":"마포구 정류소 10곳 경유"},{"no":"M6628인천","dest":"경남아너스빌 → 연세대학교앞","first":"06:35","last":"21:20","times":[],"type":"인천","note":"마포구 정류소 10곳 경유"},{"no":"M6724인천","dest":"연세대 → 신촌오거리.2호선신촌역","first":"05:00","last":"23:10","times":[],"type":"인천","note":"마포구 정류소 10곳 경유"},{"no":"M6751인천","dest":"e편한세상 정문 → 공덕오거리","first":"05:10","last":"20:00","times":[],"type":"인천","note":"마포구 정류소 3곳 경유"},{"no":"M7412고양","dest":"중산마을2단지.해태쇼핑.코오롱 → 강남역서초현대타워앞","first":"04:40","last":"22:50","times":[],"type":"경기","note":"마포구 정류소 6곳 경유"},{"no":"M7731고양","dest":"하이파크시티3.5단지 → 공덕역1번출구","first":"05:00","last":"00:30","times":[],"type":"경기","note":"마포구 정류소 20곳 경유"},{"no":"2200-1파주","dest":"교하파출소 → 홍대입구","first":"04:40","last":"23:20","times":[],"type":"경기","note":"마포구 정류소 14곳 경유"},{"no":"3000-1김포","dest":"차고지대기 → 신촌오거리.2호선신촌역","first":"04:20","last":"22:00","times":[],"type":"경기","note":"마포구 정류소 10곳 경유"},{"no":"9030-1파주","dest":"교하차고지 → 영등포소방서.타임스퀘어","first":"05:30","last":"18:59","times":[],"type":"경기","note":"마포구 정류소 7곳 경유"},{"no":"1500(예약)고양","dest":"차고지대기 → CM병원","first":"07:15","last":"07:15","times":[],"type":"경기","note":"마포구 정류소 8곳 경유"},{"no":"M7412(예약)고양","dest":"중산마을2단지.해태쇼핑.코오롱 → 강남역서초현대타워앞","first":"05:56","last":"06:30","times":[],"type":"경기","note":"마포구 정류소 6곳 경유"}]};
-const B_NOTE_CITY = "서울특별시 버스정보시스템(BIS) 공개자료(T Data, 2026-12-13 내려받음) 기준으로 마포구 경계 안에 정류소가 있는 서울 시내버스 160개 노선을 실었습니다. 마포 정류소는 629곳이고, 노선마다 카카오맵에서 노선도와 실시간 버스 위치를 확인할 수 있습니다. 서울 시내버스 도착 시각은 국토교통부 TAGO에서 제공하지 않아, 서울시 버스정보(bus.go.kr)나 카카오맵에서 확인하세요. 공항버스는 홍대입구·서교동·합정역에서 6002번(인천공항, 성인 17,000원, 선착순)이 다니고, 시외버스는 김포공항 국내선 청사 앞 정류소에서 탑니다.";
+const B_NOTE_CITY = "서울특별시 버스정보시스템(BIS) 공개자료(T Data, 2026-12-13 내려받음) 기준으로 마포구 경계 안에 정류소가 있는 서울 시내버스 160개 노선을 실었습니다. 마포 정류소는 629곳이고, 노선마다 네이버지도에서 노선도와 실시간 버스 위치를 확인할 수 있습니다. 서울 시내버스 도착 시각은 국토교통부 TAGO에서 제공하지 않아, 서울시 버스정보(bus.go.kr)나 네이버지도에서 확인하세요. 공항버스는 홍대입구·서교동·합정역에서 6002번(인천공항, 성인 17,000원, 선착순)이 다니고, 시외버스는 김포공항 국내선 청사 앞 정류소에서 탑니다.";
 const B_SRC_CITY = "서울특별시 버스정보시스템(BIS) T Data · 노선·정류장 자료 · 2026-12-13";
 let DATA;
 try {
@@ -2769,13 +2777,13 @@ const BANDS = [['am','오전','12시 전'],['pm','오후','12시 ~ 18시'],['ev'
 const bandOf = t => { const h = parseInt(String(t).slice(0, 2), 10); return h < 12 ? 'am' : (h < 18 ? 'pm' : 'ev'); };
 const ROUTE_SET = new Set(ROUTE_NOS);
 const routeKey = no => String(no || '').replace(/[^0-9]/g, '');
-/* 카카오맵 버스: 마포 시내버스 실시간 위치(노선별 도착·차량 위치) */
-const kakaoBusUrl = no => 'https://map.kakao.com/?map_type=TYPE_MAP&mode=bus&urlLevel=10&urlX=366857&urlY=939705&q=' + encodeURIComponent('서울 마포구 ' + no + '번버스');
+/* 네이버지도 버스: 마포 시내버스 실시간 위치(노선별 도착·차량 위치) */
+const naverBusUrl = no => 'https://map.naver.com/p/search/' + encodeURIComponent('서울 마포구 ' + no + ' 번 버스');
 function liveBtn(no, cls){
   const k = routeKey(no);
   if (!k) return '';
-  const tip = k + '번 버스 실시간 위치 — 카카오맵에서 지금 어디 있는지 확인';
-  return `<a class="${cls || 'rtbtn'} live" href="${kakaoBusUrl(k)}" target="_blank" rel="noopener" title="${tip}" aria-label="${tip}">실시간 위치</a>`;
+  const tip = k + '번 버스 실시간 위치 — 네이버지도에서 지금 어디 있는지 확인';
+  return `<a class="${cls || 'rtbtn'} live" href="${naverBusUrl(k)}" target="_blank" rel="noopener" title="${tip}" aria-label="${tip}">실시간 위치</a>`;
 }
 
 function routeBtn(no){
@@ -5036,15 +5044,53 @@ try{ statView(); }catch(e){}
 })();
 
 /* ── 정류장 위치 보기 (정류장 이름 클릭 → 지도 핀) ─────────────── */
-const SM = { map:null, mark:null, on:false };
+/* ── NAVER Maps API v3 (NCP Maps, Dynamic Map) 공통 도우미 ───────────── */
+function nvReady(){ return !!(window.naver && window.naver.maps); }
+function nvLatLng(lat, lng){ return new window.naver.maps.LatLng(Number(lat), Number(lng)); }
+function nvSize(w, h){ return new window.naver.maps.Size(w, h); }
+function nvPoint(x, y){ return new window.naver.maps.Point(x, y); }
+function nvDrop(list){
+  (list || []).forEach(o => { try { if (o && typeof o.setMap === 'function') o.setMap(null); } catch(e){} });
+}
+function nvBounds(pts){
+  let s = Infinity, w = Infinity, n = -Infinity, e = -Infinity;
+  (pts || []).forEach(p => {
+    const la = Number(p && p[0]), ln = Number(p && p[1]);
+    if (!isFinite(la) || !isFinite(ln)) return;
+    if (la < s) s = la; if (la > n) n = la;
+    if (ln < w) w = ln; if (ln > e) e = ln;
+  });
+  if (!isFinite(s) || !isFinite(w)) return null;
+  if (s === n){ s -= 0.0004; n += 0.0004; }
+  if (w === e){ w -= 0.0004; e += 0.0004; }
+  return new window.naver.maps.LatLngBounds(nvLatLng(s, w), nvLatLng(n, e));
+}
+function nvFit(map, pts, opts){
+  const b = nvBounds(pts);
+  if (!b || !map || typeof map.fitBounds !== 'function') return;
+  const o = Object.assign({ top:24, right:24, bottom:24, left:24 }, opts || {});
+  map.fitBounds(b, o);
+}
+function nvOpenInfo(holder, map, anchor, html, maxWidth){
+  if (!holder || !map || !nvReady()) return;
+  try {
+    const nmaps = window.naver.maps;
+    if (!holder.info){
+      holder.info = new nmaps.InfoWindow({ content:'', maxWidth: maxWidth || 250, borderWidth:0, backgroundColor:'#fff' });
+    }
+    if (typeof holder.info.close === 'function') holder.info.close();
+    if (typeof holder.info.setContent === 'function') holder.info.setContent(html);
+    holder.info.open(map, anchor);
+  } catch(e){}
+}
+
+const SM = { map:null, mark:null, info:null, on:false };
 let _smHistClosing = false;
 const smEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-function smLeaflet(){
-  return new Promise((resolve, reject) => {
-    if (window.L) return resolve(window.L);
-    if (typeof loadLeaflet === 'function'){ try { return Promise.resolve(loadLeaflet()).then(resolve).catch(reject); } catch(e){} }
-    reject(new Error('no leaflet'));
-  });
+function smMapMsg(html){
+  const el = document.getElementById('smmapMsg'), cv = document.getElementById('smmapCanvas');
+  if (el){ if (html){ el.innerHTML = html; el.hidden = false; } else { el.innerHTML = ''; el.hidden = true; } }
+  if (cv) cv.style.visibility = html ? 'hidden' : '';
 }
 function smOpen(name, no, lat, lng){
   const m = document.getElementById('smodal');
@@ -5064,29 +5110,50 @@ function smOpen(name, no, lat, lng){
       + '<a class="naver" href="https://map.naver.com/p/search/' + encodeURIComponent(nm + ' 정류장') + '" target="_blank" rel="noopener">네이버지도</a>'
     : '<a class="kakao" href="https://map.kakao.com/?q=' + encodeURIComponent(nm) + '" target="_blank" rel="noopener">카카오맵에서 찾기</a>'
       + '<a class="naver" href="https://map.naver.com/p/search/' + encodeURIComponent(nm) + '" target="_blank" rel="noopener">네이버지도에서 찾기</a>';
-  const box = document.getElementById('smmap');
-  if (box) box.innerHTML = '';
   m.hidden = false;
   document.body.classList.add('lock');
   SM.on = true;
-  if (!ok){ if (box) box.innerHTML = '<p class="sm-mapmsg">좌표를 확인하지 못했습니다.</p>'; }
-  else smLeaflet().then(L => {
-    const b2 = document.getElementById('smmap');
-    if (!L || !b2) return;
-    if (!SM.map){
-      SM.map = L.map(b2, { scrollWheelZoom:false, zoomSnap:0.5, minZoom:6, maxZoom:19 });
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom:19,
-        attribution:'&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> 기여자' }).addTo(SM.map);
+  if (SM.info){ try { SM.info.close(); } catch(e){} }
+  if (SM.mark){ try { SM.mark.setMap(null); } catch(e){} SM.mark = null; }
+  if (!ok){
+    smMapMsg('좌표를 확인하지 못했습니다.');
+  } else if (!nvReady()){
+    smMapMsg('지도(네이버 지도)를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 아래 지도 앱 링크로 위치를 확인해 주세요.');
+  } else {
+    smMapMsg(null);
+    try {
+      const nmaps = window.naver.maps;
+      if (!SM.map){
+        SM.map = new nmaps.Map(document.getElementById('smmapCanvas'), {
+          center: nvLatLng(la, ln), zoom: 17, minZoom: 6, maxZoom: 19, scrollWheel: false,
+          zoomControl: true, zoomControlOptions: { position: (nmaps.Position && nmaps.Position.RIGHT_TOP != null) ? nmaps.Position.RIGHT_TOP : 7 }
+        });
+      } else {
+        if (typeof SM.map.setCenter === 'function') SM.map.setCenter(nvLatLng(la, ln));
+        if (typeof SM.map.setZoom === 'function') SM.map.setZoom(17);
+        if (nmaps.Event && nmaps.Event.trigger) nmaps.Event.trigger(SM.map, 'resize');
+      }
+      SM.mark = new nmaps.Marker({
+        map: SM.map, position: nvLatLng(la, ln), zIndex: 100, title: nm,
+        icon: { content: '<span class="smpin"></span>', size: nvSize(22, 22), anchor: nvPoint(11, 11) }
+      });
+      nvOpenInfo(SM, SM.map, SM.mark,
+        '<div class="bpop"><b>' + smEsc(nm) + '</b>' + (no ? '<span class="bpc">No. ' + smEsc(no) + '</span>' : '') + '</div>', 230);
+      setTimeout(() => {
+        if (!SM.on || !SM.map || !nvReady()) return;
+        try {
+          const nv = window.naver.maps;
+          if (nv.Event && nv.Event.trigger) nv.Event.trigger(SM.map, 'resize');
+          if (typeof SM.map.autoResize === 'function') SM.map.autoResize();
+          if (typeof SM.map.setCenter === 'function') SM.map.setCenter(nvLatLng(la, ln));
+          if (SM.info && SM.mark) SM.info.open(SM.map, SM.mark);
+        } catch(e){}
+      }, 160);
+    } catch(err){
+      if (SM.mark){ try { SM.mark.setMap(null); } catch(e){} SM.mark = null; }
+      smMapMsg('지도(네이버 지도)를 불러오지 못했습니다.<br>아래 지도 앱 링크로 위치를 확인해 주세요.');
     }
-    if (SM.mark){ try { SM.mark.remove(); } catch(e){} SM.mark = null; }
-    SM.map.setView([la, ln], 17);
-    SM.mark = L.circleMarker([la, ln], { radius:9, color:'#fff', weight:3, fillColor:'#1f6b52', fillOpacity:1 })
-      .addTo(SM.map).bindPopup('<b>' + smEsc(nm) + '</b>' + (no ? ' \u00b7 No. ' + smEsc(no) : '')).openPopup();
-    setTimeout(() => { if (SM.map){ SM.map.invalidateSize(); SM.map.setView([la, ln], 17); } }, 160);
-  }).catch(() => {
-    const b2 = document.getElementById('smmap');
-    if (b2) b2.innerHTML = '<p class="sm-mapmsg">지도(OpenStreetMap)를 불러오지 못했습니다. 아래 지도 앱 링크로 위치를 확인해 주세요.</p>';
-  });
+  }
   if (!(history.state && history.state.stopModal)) history.pushState({ stopModal:true }, '');
 }
 function smClose(fromHistory){
@@ -5095,7 +5162,8 @@ function smClose(fromHistory){
   m.hidden = true;
   SM.on = false;
   document.body.classList.remove('lock');
-  if (SM.map){ try { SM.map.remove(); } catch(e){} SM.map = null; SM.mark = null; }
+  if (SM.info){ try { SM.info.close(); } catch(e){} }
+  if (SM.mark){ try { SM.mark.setMap(null); } catch(e){} SM.mark = null; }
   if (fromHistory || _smHistClosing) return;
   if (history.state && history.state.stopModal){ _smHistClosing = true; history.back(); }
 }
@@ -5141,7 +5209,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ── 노선도 모달 (Leaflet) ── */
+/* ── 노선도 모달 (NAVER Maps API v3) ── */
 let _routes = null, _map = null, _layer = null, _cur = null, _hasCourse = false;
 const RM = { on:false, no:null };
 const bm = document.getElementById('bmodal');
@@ -5162,7 +5230,7 @@ function bmOpen(no){
   rlStart(String(no).replace(/[^0-9]/g, ''));
   if (!(history.state && history.state.routeModal)) history.pushState({ routeModal: true }, '');
   bmTitle.textContent = no + '번 노선도';
-  bmLive.href = kakaoBusUrl(String(no).replace(/[^0-9]/g, ''));
+  bmLive.href = naverBusUrl(String(no).replace(/[^0-9]/g, ''));
   bmSub.textContent = '';
   bmStops.innerHTML = '<li><span class="sq"></span><span class="snm">정류장을 불러오는 중…</span><span class="sno"></span></li>';
   bmList.innerHTML = '';
@@ -5170,7 +5238,7 @@ function bmOpen(no){
     const r = rs.routes.find(x => x.no === no);
     if (!r) return bmDynRoute(no);
     bmSub.textContent = r.type || '시내버스';
-    bmKakao.href = (r.k || ('https://map.kakao.com/?q=' + encodeURIComponent('서울 마포구 ' + no + '번버스')));
+    bmKakao.href = naverBusUrl(no);
     if (r.cs.length > 1){
       bmList.innerHTML = r.cs.map((c, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-course="${i}">${rlEsc(c.f)} → ${rlEsc(c.t)}</button>`).join('');
     }
@@ -5211,7 +5279,7 @@ function bmDynRoute(no){
         if (!RM.on || RM.no !== num) return;
         const r = { no: num, type: (rts[0].routetp || '시내버스') + ' · TAGO', k: '', cs: list, dyn: true };
         bmSub.textContent = r.type;
-        bmKakao.href = 'https://map.kakao.com/?q=' + encodeURIComponent('서울 마포구 ' + num + '번버스');
+        bmKakao.href = naverBusUrl(num);
         bmList.innerHTML = list.length > 1
           ? list.map((c, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-course="${i}">${rlEsc(c.f)} → ${rlEsc(c.t)}</button>`).join('')
           : '';
@@ -5226,9 +5294,9 @@ function bmDynRoute(no){
 }
 function bmReset(){
   _hasCourse = false;
-  if (RLOC.droute){ try { RLOC.droute.clearLayers(); } catch(e){} RLOC.droute = null; }
+  nvDrop(RLOC.droute); RLOC.droute = [];
   RLOC.dynKey = null; RLOC.viewKey = null;
-  if (_layer){ try { _layer.remove(); } catch(e){} _layer = null; }
+  nvDrop(_layer); _layer = null;
 }
 function loadRoutes(){
   if (_routes) return Promise.resolve(_routes);
@@ -5236,36 +5304,61 @@ function loadRoutes(){
 }
 function drawCourse(r, idx){
   const c = r.cs[idx];
+  if (!c || !c.stops || !c.stops.length){
+    bmStops.innerHTML = '<li><span class="sq"></span><span class="snm">이 노선의 정류장 목록은 국토교통부 TAGO에 없습니다. 아래 네이버지도로 노선 보기에서 정류장과 실시간 위치를 확인하세요.</span><span class="sno"></span></li>';
+    return;
+  }
   _cur = r;
   bmList.querySelectorAll('button[data-course]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.course === String(idx))));
   bmStops.innerHTML = c.stops.map((s, i) => `<li><span class="sq">${i + 1}</span><span class="snm">${rlEsc(s[0])}</span><span class="sno">${rlEsc(s[1] || '')}</span></li>`).join('');
   if (!ensureMap()) return;
-  if (_layer) { _layer.remove(); _layer = null; }
+  nvDrop(_layer); _layer = null;
   const pts = c.stops.filter(s => isFinite(s[2]) && isFinite(s[3])).map(s => [+s[2], +s[3]]);
   if (pts.length < 2) return;
-  _layer = L.layerGroup().addTo(_map);
+  const nmaps = window.naver.maps;
+  _layer = [];
   _hasCourse = true;
-  L.polyline(pts, { color: '#1f6b52', weight: 5, opacity: .85 }).addTo(_layer);
+  _layer.push(new nmaps.Polyline({ map: _map, path: pts.map(p => nvLatLng(p[0], p[1])),
+    strokeColor: '#1f6b52', strokeWeight: 5, strokeOpacity: .85, strokeLineJoin: 'round', strokeLineCap: 'round', zIndex: 20 }));
   c.stops.forEach((s, i) => {
+    if (!isFinite(s[2]) || !isFinite(s[3])) return;
     const isEnd = i === 0 || i === c.stops.length - 1;
-    L.circleMarker([s[2], s[3]], {
-      radius: isEnd ? 7 : 4.5, color: '#fff', weight: 2,
-      fillColor: i === 0 ? '#0b6b3a' : (i === c.stops.length - 1 ? '#c2410c' : '#1f6b52'), fillOpacity: 1
-    }).addTo(_layer).bindPopup(`${i + 1}. ${s[0]}${s[1] ? ' · ' + s[1] : ''}`);
+    const cls = i === 0 ? ' st' : (i === c.stops.length - 1 ? ' en' : '');
+    const m = new nmaps.Marker({
+      map: _map, position: nvLatLng(s[2], s[3]), title: (i + 1) + '. ' + s[0] + (s[1] ? ' · ' + s[1] : ''), zIndex: isEnd ? 120 : 100,
+      icon: { content: `<span class="bpin${cls}">${i + 1}</span>`, size: nvSize(23, 23), anchor: nvPoint(11.5, 11.5) }
+    });
+    const html = `<div class="bpop"><b>${rlEsc((i + 1) + '. ' + s[0])}</b>`
+      + (s[1] ? `<span class="bpc">정류장 ${rlEsc(s[1])}</span>` : '<span class="bpc">정류장 번호 없음</span>')
+      + `<a href="https://map.naver.com/p/search/${encodeURIComponent(s[0] + ' 정류장')}" target="_blank" rel="noopener">네이버지도에서 보기</a></div>`;
+    if (nmaps.Event && nmaps.Event.addListener){
+      nmaps.Event.addListener(m, 'click', function(){ nvOpenInfo(RM, _map, m, html, 230); });
+    }
+    _layer.push(m);
   });
-  _map.fitBounds(L.latLngBounds(pts).pad(0.15));
-  setTimeout(() => { if (_map) _map.invalidateSize(); }, 120);
+  if (nmaps.Event && nmaps.Event.trigger) nmaps.Event.trigger(_map, 'resize');
+  try { nvFit(_map, pts, { maxZoom: 16 }); } catch(e){}
+  setTimeout(() => { if (_map && nvReady()){ const nv2 = window.naver.maps; if (nv2.Event && nv2.Event.trigger) nv2.Event.trigger(_map, 'resize'); } }, 120);
 }
 function ensureMap(){
-  if (_map || !window.L) return _map;
-  const box = document.getElementById('bmmap');
-  if (!box) return null;
-  _map = L.map(box, { scrollWheelZoom: false, zoomControl: true, attributionControl: true });
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 18, attribution: '© OpenStreetMap'
-  }).addTo(_map);
-  _map.setView([34.800, 126.697], 11);
-  setTimeout(() => { if (_map) _map.invalidateSize(); }, 120);
+  const msg = document.getElementById('bmmapMsg');
+  if (!nvReady()){
+    if (msg){ msg.hidden = false; msg.innerHTML = '지도(네이버 지도)를 불러오지 못했습니다.<br>인터넷 연결을 확인하거나 위 <b>네이버지도로 노선 보기</b>를 눌러 주세요.'; }
+    return null;
+  }
+  const cv = document.getElementById('bmmapCanvas');
+  if (!cv) return null;
+  const nmaps = window.naver.maps;
+  if (!_map){
+    _map = new nmaps.Map(cv, {
+      center: nvLatLng(34.800, 126.697), zoom: 11, minZoom: 6, maxZoom: 19, scrollWheel: false,
+      zoomControl: true, zoomControlOptions: { position: (nmaps.Position && nmaps.Position.RIGHT_TOP != null) ? nmaps.Position.RIGHT_TOP : 7 }
+    });
+  }
+  if (msg) msg.hidden = true;
+  if (nmaps.Event && nmaps.Event.trigger) nmaps.Event.trigger(_map, 'resize');
+  if (typeof _map.autoResize === 'function') _map.autoResize();
+  setTimeout(() => { if (_map && nvReady()){ const nv2 = window.naver.maps; if (nv2.Event && nv2.Event.trigger) nv2.Event.trigger(_map, 'resize'); if (typeof _map.autoResize === 'function') _map.autoResize(); } }, 120);
   return _map;
 }
 /* ── 노선도 모달: TAGO 실시간 버스 위치 (30초 자동 갱신) ───────────── */
@@ -5276,8 +5369,8 @@ const rlEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&a
 function rlStop(){
   if (RLOC.timer){ clearInterval(RLOC.timer); RLOC.timer = null; }
   RLOC.seq++; RLOC.no = null;
-  if (RLOC.layer){ try { RLOC.layer.clearLayers(); } catch(e){} }
-  if (RLOC.droute){ try { RLOC.droute.clearLayers(); } catch(e){} }
+  nvDrop(RLOC.layer); RLOC.layer = [];
+  nvDrop(RLOC.droute); RLOC.droute = [];
   RLOC.dynKey = null; RLOC.viewKey = null;
   const bar = document.getElementById('bmlivebar');
   if (bar) bar.hidden = true;
@@ -5338,10 +5431,9 @@ function rlDir(it, stops){
   return { deg: Math.round(deg), next: nexts[0] || null, aim: aim, end: !nexts.length };
 }
 function rlDraw(items, byId){
-  if (!_map || !window.L) return;
-  const L = window.L;
-  if (!RLOC.layer) RLOC.layer = L.layerGroup().addTo(_map);
-  RLOC.layer.clearLayers();
+  if (!_map || !nvReady()) return;
+  const nmaps = window.naver.maps;
+  nvDrop(RLOC.layer); RLOC.layer = [];
   const pos = [];
   items.forEach(it => {
     const lat = Number(it.gpslati), lng = Number(it.gpslong);
@@ -5350,46 +5442,50 @@ function rlDraw(items, byId){
     const no = String(it.routenm == null ? RLOC.no : it.routenm).replace(/\*/g, '').trim() || String(RLOC.no || '');
     const veh = String(it.vehicleno == null ? '' : it.vehicleno).trim();
     const stop = String(it.nodenm == null ? '' : it.nodenm).trim();
-    const d = rlDir(it, byId && byId[String(it.routeid || '')]);
+    const d = (typeof rlDir === 'function') ? rlDir(it, byId && byId[String(it._rid || it.routeid || '')]) : null;
     const arrow = d ? '<i class="bd" style="transform:rotate(' + d.deg + 'deg)" aria-hidden="true">\u25B2</i>' : '';
-    const icon = L.divIcon({
-      className: 'bbus-w', iconSize: [70, 28], iconAnchor: [35, 26], popupAnchor: [0, -24],
-      html: '<span class="bbus"><em>\uD83D\uDE8C</em>' + rlEsc(no) + arrow + '</span>'
-    });
     const title = '실시간 버스 ' + no + (veh ? ' · ' + veh : '') + (d && d.next && d.next.nm ? ' · 다음 ' + d.next.nm : '');
-    const m = L.marker([lat, lng], { icon: icon, title: title, zIndexOffset: 900, riseOnHover: true });
-    m.addTo(RLOC.layer);
+    const m = new nmaps.Marker({
+      map: _map, position: nvLatLng(lat, lng), title: title, zIndex: 900,
+      icon: { content: '<div class="nv-bus-w"><span class="bbus"><em>\uD83D\uDE8C</em>' + rlEsc(no) + arrow + '</span></div>',
+        size: nvSize(68, 28), anchor: nvPoint(34, 26) }
+    });
     const rows = [];
     rows.push('<span class="bpc">현재: ' + rlEsc(stop || '위치 확인 중') + (it.nodeord ? ' · ' + rlEsc(it.nodeord) + '번째' : '') + '</span>');
     if (d && d.next && d.next.nm) rows.push('<span class="bpc">다음 정류장: ' + rlEsc(d.next.nm) + (d.end ? ' (종점)' : '') + '</span>');
     if (it.startnodenm || it.endnodenm) rows.push('<span class="bpc">' + rlEsc(it.startnodenm || '') + ' → ' + rlEsc(it.endnodenm || '') + '</span>');
-    m.bindPopup('<div class="bpop">' + '<b>\uD83D\uDE8C ' + rlEsc(no) + '번 · ' + rlEsc(veh || '차량번호 미상') + '</b>'
-      + rows.join('') + '</div>', { closeButton: true, maxWidth: 250 });
+    const html = '<div class="bpop bbus-pop"><b>\uD83D\uDE8C ' + rlEsc(no) + '번 · ' + rlEsc(veh || '차량번호 미상') + '</b>' + rows.join('') + '</div>';
+    if (nmaps.Event && nmaps.Event.addListener){
+      nmaps.Event.addListener(m, 'click', function(){ nvOpenInfo(RM, _map, m, html, 250); });
+    }
+    RLOC.layer.push(m);
   });
   if (!_hasCourse && pos.length && RLOC.viewKey !== RM.no){
-    try { _map.fitBounds(L.latLngBounds(pos).pad(0.35)); RLOC.viewKey = RM.no; } catch(e){}
+    try { nvFit(_map, pos, { maxZoom: 15 }); RLOC.viewKey = RM.no; } catch(e){}
   }
 }
 /* 정적 노선 자료가 없는 노선: TAGO 정류장으로 경로선을 그림 */
 function rlLiveRoute(groups){
-  if (!_map || !window.L || _hasCourse) return;
-  const L = window.L;
+  if (!_map || !nvReady() || _hasCourse) return;
+  const nmaps = window.naver.maps;
   groups = (groups || []).filter(g => g && g.length > 1);
   if (!groups.length) return;
   const key = String(RM.no) + '|' + groups.map(g => g.length + ':' + g[0].id).join(',');
   if (RLOC.dynKey === key) return;
-  if (!RLOC.droute) RLOC.droute = L.layerGroup().addTo(_map);
-  RLOC.droute.clearLayers();
+  nvDrop(RLOC.droute); RLOC.droute = [];
   const all = [];
   groups.forEach(g => {
     const pts = g.map(s => [s.lat, s.lng]);
-    L.polyline(pts, { color: '#1f6b52', weight: 4, opacity: .8, dashArray: '7 7' }).addTo(RLOC.droute);
-    L.circleMarker(pts[0], { radius: 6, color: '#fff', weight: 2, fillColor: '#0b6b3a', fillOpacity: 1 }).addTo(RLOC.droute);
-    L.circleMarker(pts[pts.length - 1], { radius: 6, color: '#fff', weight: 2, fillColor: '#c2410c', fillOpacity: 1 }).addTo(RLOC.droute);
+    RLOC.droute.push(new nmaps.Polyline({ map: _map, path: pts.map(p => nvLatLng(p[0], p[1])),
+      strokeColor: '#1f6b52', strokeWeight: 4, strokeOpacity: .8, strokeStyle: 'dash' }));
+    RLOC.droute.push(new nmaps.Marker({ map: _map, position: nvLatLng(pts[0][0], pts[0][1]), zIndex: 50,
+      icon: { content: '<span class="smpin small st"></span>', size: nvSize(12, 12), anchor: nvPoint(6, 6) } }));
+    RLOC.droute.push(new nmaps.Marker({ map: _map, position: nvLatLng(pts[pts.length - 1][0], pts[pts.length - 1][1]), zIndex: 50,
+      icon: { content: '<span class="smpin small en"></span>', size: nvSize(12, 12), anchor: nvPoint(6, 6) } }));
     pts.forEach(p => all.push(p));
   });
   if (all.length){
-    try { _map.fitBounds(L.latLngBounds(all).pad(0.12)); RLOC.viewKey = RM.no; } catch(e){}
+    try { nvFit(_map, all, { maxZoom: 15 }); RLOC.viewKey = RM.no; } catch(e){}
   }
   RLOC.dynKey = key;
 }
@@ -5401,7 +5497,7 @@ function rlRender(items, byId){
       nsPad(d.getUTCHours()) + ':' + nsPad(d.getUTCMinutes()));
     rlDraw(items, byId);
   } else {
-    if (RLOC.layer) RLOC.layer.clearLayers();
+    nvDrop(RLOC.layer); RLOC.layer = [];
     rlStatus('none', '현재 운행 중인 버스가 없습니다 (배차 대기 중) <span style="color:#8a948d">· TAGO 실시간 위치</span>', '');
   }
 }
@@ -5426,7 +5522,7 @@ function rlLoad(no){
     })
     .catch(() => {
       if (seq !== RLOC.seq || !RM.on || RM.no !== no) return;
-      if (RLOC.layer) RLOC.layer.clearLayers();
+      nvDrop(RLOC.layer); RLOC.layer = [];
       rlStatus('err', '실시간 버스 위치를 불러오지 못했습니다 <span style="color:#9c7226">· 잠시 후 다시 시도합니다</span>', '');
     });
 }
@@ -5436,7 +5532,7 @@ function rlStart(no){
   if ((typeof NS_CITY !== 'undefined' && NS_CITY === '11') || window.__SEOUL_STATIC_BUS){
     rlStatus('none', '서울 시내버스 실시간 도착·버스 위치는 '
       + '<a class="nstop-link" href="https://bus.go.kr" target="_blank" rel="noopener">서울시 버스정보(bus.go.kr)</a>'
-      + '이나 카카오맵에서 확인하세요', '');
+      + '이나 네이버지도에서 확인하세요', '');
     return;
   }
   const key = String(no).replace(/[^0-9]/g, '');
@@ -5458,8 +5554,11 @@ function bmClose(fromHistory){
   RM.on = false;
   rlStop();
   document.body.classList.remove('lock');
-  if (_map){ _map.remove(); _map = null; _layer = null; }
-  RLOC.layer = null; RLOC.droute = null; _hasCourse = false;
+  nvDrop(_layer); _layer = null;
+  nvDrop(RLOC.layer); RLOC.layer = [];
+  nvDrop(RLOC.droute); RLOC.droute = [];
+  if (RM.info){ try { RM.info.close(); } catch(e){} }
+  _hasCourse = false;
   _cur = null;
   if (fromHistory || _bmHistClosing) return;
   if (history.state && history.state.routeModal){ _bmHistClosing = true; history.back(); }
@@ -5875,7 +5974,7 @@ window.__SEOUL_STATIC_BUS = 1;
 /* ══ 서울 정적 정류장·노선 모드 (2026-12-13) ══════════════════════════
    서울시는 시내버스 실시간 도착 시각을 공개 API로 제공하지 않는다.
    T Data 공개자료(data-bus.js)의 정류장·노선을 그대로 보여 주고, 도착 시각은
-   서울시 버스정보(bus.go.kr)·카카오맵에서 확인하도록 안내한다.
+   서울시 버스정보(bus.go.kr)·네이버지도에서 확인하도록 안내한다.
    같은 이름의 함수를 뒤에서 다시 선언해 위의 TAGO 버전을 덮어쓴다. */
 function nsSData(){ return (window.MAPO_BUS && window.MAPO_BUS.stops) ? window.MAPO_BUS.stops : []; }
 function nsSRoute(no){
@@ -5917,7 +6016,7 @@ function nsSShow(list){
   box.innerHTML = cards
     + '<p class="nstop-note">서울시 시내버스는 실시간 도착 시각을 공개 API로 제공하지 않습니다. 실시간 도착은 '
     + '<a href="https://bus.go.kr/app/" target="_blank" rel="noopener">서울시 버스정보(bus.go.kr)</a>'
-    + ' 또는 카카오맵에서 정류장 번호로 확인하세요.</p>'
+    + ' 또는 네이버지도에서 정류장 번호로 확인하세요.</p>'
     + '<p class="nstop-upd">최종 업데이트 <b id="nstopAt">' + nsClock() + '</b></p>';
 }
 function nsStaticHub(i){
